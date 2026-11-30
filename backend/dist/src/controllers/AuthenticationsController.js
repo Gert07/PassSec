@@ -1,0 +1,66 @@
+import * as express from "express";
+import { db } from "../db.js";
+import Utilities from "./Utilities.js";
+import JWT from "jsonwebtoken";
+const AuthenticationsController = {
+    async newToken(req, res) {
+        //Kas info on?
+        const requiredFields = ["EmailAddress", "Password"];
+        const missingFields = requiredFields.filter(field => !req.body?.[field]);
+        //Kui ei, karju
+        if (missingFields.length > 0) {
+            return res.status(400).send({ error: "Some or all parameters missing" });
+        }
+        //Paneme andmed muutujatesse
+        const { EmailAddress, Password } = req.body;
+        //Kui andmed ei ole õiged, karjume valjemini
+        if (typeof EmailAddress !== "string" || typeof Password !== "string") {
+            return res.status(400).send({ error: "Some or all parameters missing" });
+        }
+        //a kui on siis otsime kasutajat
+        const user = await db.users.findOne({
+            where: {
+                EmailAddress: EmailAddress
+            }
+        });
+        //kasutaja puudub
+        if (!user || !await Utilities.verifyPassword(Password, user.Password)) {
+            return res.status(401).send({
+                error: "Invalid email address or password"
+            });
+        }
+        // otsi secret 
+        const secret = process.env.JWT_SECRET;
+        //kui pole, server karjub
+        if (!secret) {
+            return res.status(500).send({
+                error: "JWT secret is not configured."
+            });
+        }
+        //generate token
+        const newToken = JWT.sign({}, secret, {
+            subject: user.ID,
+            expiresIn: "1h",
+            algorithm: "HS256"
+        });
+        res.cookie("accessToken", newToken, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "strict",
+            maxAge: 60 * 60 * 1000,
+            path: "/"
+        });
+        return res.status(200).send({
+            message: "Login successful",
+            user: {
+                ID: user.ID,
+                EmailAddress: user.EmailAddress,
+                Role: user.Role,
+                AccountCollection: user.AccountCollection,
+                PhoneNumber: user.PhoneNumber
+            }
+        });
+    }
+};
+export default AuthenticationsController;
+//# sourceMappingURL=AuthenticationsController.js.map
