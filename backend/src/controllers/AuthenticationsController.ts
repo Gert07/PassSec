@@ -22,15 +22,15 @@ const AuthenticationsController = {
             return res.status(400).send({error: "Some or all parameters missing"})
         }
         //a kui on siis otsime kasutajat
-        const user = await db.users.finOne({
+        const user = await db.users.findOne({
             where: {
                 EmailAddress: EmailAddress
             }
         })
         //kasutaja puudub
-        if (!user) {
+        if (!user || !await Utilities.verifyPassword(Password, user.Password)) {
             return res.status(401).send({
-                error: "Some or all parameters missing"
+                error: "Invalid email address or password"
             })
         }
         // otsi secret 
@@ -45,14 +45,14 @@ const AuthenticationsController = {
         const newToken = JWT.sign(
             {},
             secret,{
-                subject: user.id,
+                subject: user.ID,
                 expiresIn: "1h",
                 algorithm: "HS256"
             }
         )
         res.cookie("accessToken", newToken, {
             httpOnly: true,
-            secure: false,
+            secure: process.env.NODE_ENV === "production",
             sameSite: "strict",
             maxAge: 60*60*1000,
             path: "/"
@@ -60,9 +60,11 @@ const AuthenticationsController = {
         return res.status(200).send({
             message: "Login successful",
             user: {
-                id: user.id,
+                ID: user.ID,
                 EmailAddress: user.EmailAddress,
-                UserStatus: user.UserStatus
+                Role: user.Role,
+                AccountCollection: user.AccountCollection,
+                PhoneNumber: user.PhoneNumber
             }
         })
     }

@@ -1,4 +1,4 @@
-import { type Request, type Response, type NextFunction, response } from "express"
+import type { Request, Response, NextFunction } from "express"
 import JWT from "jsonwebtoken"
 
 const jwtAuth = (req: Request, res: Response, next: NextFunction) => {
