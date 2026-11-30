@@ -1,14 +1,22 @@
 # PassSec
-Jes
-
-https://github.com/users/Gert07/projects/1/views/1?layout=table
+ https://github.com/users/Gert07/projects/1/views/1?layout=table
 
 # Mis on:
-On frontendiga ja backendiga veebiapi
+ On frontendiga ja backendiga veebiapi kontode haldamiseks.
 
 # Arendajad
-Martin Gert Puura
-Katri Lotamõis
+ Martin Gert Puura
+ Katri Lotamõis
+
+# Kuidas projekti käima panna
+- Ava projekti kaust visual codega
+- ava kaustas "backend" terminal
+- kopeeri `.env.example` failiks `.env` ja sisesta oma andmebaasi andmed
+- sisesta terminali käsklused
+```
+npm i
+npm run dev
+```
 
 # ERD
-<img width="827" height="756" alt="image" src="https://github.com/user-attachments/assets/96e6268d-b735-4303-a33b-998ee95af426" />
+![PassSec andmemudel](image.png)
