@@ -1,14 +1,9 @@
 # PassSec
-Jes
 
-https://github.com/users/Gert07/projects/1/views/1?layout=table
+Frontendiga ja backendiga veebiapi kontode ning paroolide haldamiseks.
 
-# Mis on:
-On frontendiga ja backendiga veebiapi
+Projektitahvel: https://github.com/users/Gert07/projects/1/views/1?layout=table
 
-# Arendajad
-Martin Gert Puura
-Katri Lotamõis
+## Arendajad
 
-# ERD
-<img width="827" height="756" alt="image" src="https://github.com/user-attachments/assets/96e6268d-b735-4303-a33b-998ee95af426" />
+Martin Gert Puura ja Katri Lotamõis.
