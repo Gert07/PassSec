@@ -434,3 +434,4 @@ coverage/
 .env.*
 !.env.example
 .reference/
+/.idea/
