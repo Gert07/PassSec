@@ -8,6 +8,7 @@ import SecurityAnswerModel from "./models/SecurityAnswer.ts"
 import SecurityLevelModel from "./models/SecurityLevel.ts"
 import DeleteApplicationModel from "./models/DeleteApplication.ts"
 import RevokedTokenModel from "./models/RevokedToken.ts"
+import AccountCollectionModel from "./models/AccountCollection.ts";
 
 //Andmebaasi seaded tulevad .env failist
 const sequelize = new Sequelize(
@@ -40,6 +41,7 @@ const _SecurityAnswer = SecurityAnswerModel(sequelize)
 const _SecurityLevel = SecurityLevelModel(sequelize)
 const _DeleteApplication = DeleteApplicationModel(sequelize)
 const _RevokedToken = RevokedTokenModel(sequelize)
+const _AccountCollections = AccountCollectionModel(sequelize)
 
 //andmebaasi instants ja seostused
 //Kasutajal võib olla mitu parooli, iga parool kuulub ühele kasutajale
@@ -70,7 +72,8 @@ const db = {
     securityAnswers: _SecurityAnswer,
     securityLevels: _SecurityLevel,
     deleteApplications: _DeleteApplication,
-    revokedTokens: _RevokedToken
+    revokedTokens: _RevokedToken,
+    accountCollections: _AccountCollections,
 }
 
 const sync = async(): Promise<void> => {
