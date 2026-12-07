@@ -25,7 +25,8 @@ export default function initUserModel(sequelize: Sequelize) {
         },
         EmailAddress: {
             type: DataTypes.STRING,
-            allowNull: false
+            allowNull: false,
+            unique: true
         },
         Password: {
             type: DataTypes.STRING,

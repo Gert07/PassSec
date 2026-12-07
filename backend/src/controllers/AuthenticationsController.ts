@@ -1,6 +1,6 @@
 import * as express from "express"
 import {db} from "../db.ts"
-import Utilities from "./Utilities.ts"
+import Utilities, { publicUser } from "./Utilities.ts"
 import JWT from "jsonwebtoken"
 
 const AuthenticationsController = {
@@ -24,7 +24,7 @@ const AuthenticationsController = {
         //a kui on siis otsime kasutajat
         const user = await db.users.findOne({
             where: {
-                EmailAddress: EmailAddress
+                EmailAddress: EmailAddress.trim().toLowerCase()
             }
         })
         //kasutaja puudub
@@ -59,14 +59,25 @@ const AuthenticationsController = {
         })
         return res.status(200).send({
             message: "Login successful",
-            user: {
-                ID: user.ID,
-                EmailAddress: user.EmailAddress,
-                Role: user.Role,
-                AccountCollection: user.AccountCollection,
-                PhoneNumber: user.PhoneNumber
-            }
+            user: publicUser(user)
         })
+    },
+    async refreshToken(req: express.Request, res: express.Response) {
+        // Match the reference: check the session and return the current user.
+        const user = await db.users.findByPk(res.locals.userId)
+        if (!user) {
+            return res.status(401).json({ error: "User who this session belonged to no longer exists" })
+        }
+        return res.status(200).json(publicUser(user))
+    },
+    async invalidateToken(req: express.Request, res: express.Response) {
+        res.clearCookie("accessToken", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "strict",
+            path: "/"
+        })
+        return res.sendStatus(204)
     }
 }
 

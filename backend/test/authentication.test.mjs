@@ -120,6 +120,50 @@ test("login cannot issue a token without the JWT secret", async t => {
     assert.equal(response.headers.get("set-cookie"), null)
 })
 
+test("session check returns current PassSec fields without hashes or renewing the token", async t => {
+    const stub = mock.method(db.users, "findByPk", async () => ({ ...user, Password: passwordHash }))
+    t.after(() => stub.mock.restore())
+    const token = JWT.sign({}, process.env.JWT_SECRET, { subject: user.ID, expiresIn: "1h" })
+    const response = await fetch(`${baseURL}/authentication`, { headers: { Cookie: `accessToken=${token}` } })
+    assert.equal(response.status, 200)
+    assert.deepEqual(await response.json(), user)
+    assert.deepEqual(stub.mock.calls[0].arguments, [user.ID])
+    assert.equal(response.headers.get("set-cookie"), null)
+})
+
+test("session check rejects missing sessions and deleted accounts", async t => {
+    const stub = mock.method(db.users, "findByPk", async () => null)
+    t.after(() => stub.mock.restore())
+    assert.equal((await fetch(`${baseURL}/authentication`)).status, 401)
+    assert.equal(stub.mock.callCount(), 0)
+    const token = JWT.sign({}, process.env.JWT_SECRET, { subject: user.ID, expiresIn: "1h" })
+    assert.equal((await fetch(`${baseURL}/authentication`, { headers: { Cookie: `accessToken=${token}` } })).status, 401)
+})
+
+test("logout completes and clears the cookie even if the session has expired", async () => {
+    const response = await fetch(`${baseURL}/authentication`, { method: "DELETE" })
+    assert.equal(response.status, 204)
+    assert.equal(await response.text(), "")
+    const cookie = response.headers.get("set-cookie")
+    assert.match(cookie, /^accessToken=;/)
+    assert.match(cookie, /Expires=Thu, 01 Jan 1970/)
+    assert.match(cookie, /Path=\//)
+    assert.match(cookie, /HttpOnly/)
+    assert.match(cookie, /SameSite=Strict/)
+})
+
+test("production login and logout use secure cookies", async t => {
+    stubUser(t)
+    process.env.NODE_ENV = "production"
+    t.after(() => { process.env.NODE_ENV = "test" })
+    const response = await login({ EmailAddress: user.EmailAddress, Password: "correct-password" })
+    assert.equal(response.status, 200)
+    assert.match(response.headers.get("set-cookie"), /; Secure/)
+    const logout = await fetch(`${baseURL}/authentication`, { method: "DELETE" })
+    assert.equal(logout.status, 204)
+    assert.match(logout.headers.get("set-cookie"), /; Secure/)
+})
+
 test("JWT middleware accepts a signed cookie and rejects missing, expired, and forged cookies", async t => {
     const protectedApp = express()
     protectedApp.use(cookieParser())

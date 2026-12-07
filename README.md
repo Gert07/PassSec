@@ -7,3 +7,18 @@ Projektitahvel: https://github.com/users/Gert07/projects/1/views/1?layout=table
 ## Arendajad
 
 Martin Gert Puura ja Katri Lotamõis.
+
+## Backend setup
+
+From the project root:
+
+## powershell
+cd backend
+npm ci
+Copy-Item .env.example .env
+
+npm test
+npm run build
+npm start
+
+
