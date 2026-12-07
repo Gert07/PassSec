@@ -4,6 +4,7 @@ import type { CreationOptional, InferAttributes, InferCreationAttributes, Sequel
 export class SecurityLevel extends Model<InferAttributes<SecurityLevel>, InferCreationAttributes<SecurityLevel>> {
     declare ID: CreationOptional<string>
     declare Name: string
+    //Turvataseme kirjeldus võib ka puududa
     declare Details: string | null
 }
 

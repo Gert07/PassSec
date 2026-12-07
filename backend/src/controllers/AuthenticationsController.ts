@@ -2,6 +2,8 @@ import * as express from "express"
 import {db} from "../db.ts"
 import Utilities, { publicUser } from "./Utilities.ts"
 import JWT from "jsonwebtoken"
+import { randomUUID } from "node:crypto"
+import { revokeToken } from "./TokenRevocation.ts"
 
 const AuthenticationsController = {
     async newToken(req: express.Request, res: express.Response) {
@@ -27,7 +29,7 @@ const AuthenticationsController = {
                 EmailAddress: EmailAddress.trim().toLowerCase()
             }
         })
-        //kasutaja puudub
+        //Kas kasutaja on olemas ja sisestatud parool õige?
         if (!user || !await Utilities.verifyPassword(Password, user.Password)) {
             return res.status(401).send({
                 error: "Invalid email address or password"
@@ -46,10 +48,12 @@ const AuthenticationsController = {
             {},
             secret,{
                 subject: user.ID,
+                jwtid: randomUUID(),
                 expiresIn: "1h",
                 algorithm: "HS256"
             }
         )
+        //Salvestame tokeni küpsisesse, millele brauseri JavaScript ligi ei pääse
         res.cookie("accessToken", newToken, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
@@ -63,7 +67,7 @@ const AuthenticationsController = {
         })
     },
     async refreshToken(req: express.Request, res: express.Response) {
-        // Match the reference: check the session and return the current user.
+        //Kontrollime sessiooni ja tagastame kasutaja praegused andmed
         const user = await db.users.findByPk(res.locals.userId)
         if (!user) {
             return res.status(401).json({ error: "User who this session belonged to no longer exists" })
@@ -71,6 +75,9 @@ const AuthenticationsController = {
         return res.status(200).json(publicUser(user))
     },
     async invalidateToken(req: express.Request, res: express.Response) {
+        const token = req.cookies?.accessToken
+        if (typeof token === "string" && token) await revokeToken(token)
+        //Kustutame sisselogimise küpsise ja lõpetame päringu
         res.clearCookie("accessToken", {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",

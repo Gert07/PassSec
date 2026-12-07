@@ -2,15 +2,16 @@ import { DataTypes, Model } from "sequelize";
 import type { InferAttributes, InferCreationAttributes, CreationOptional, Sequelize } from "sequelize";
 
 export class User extends Model<InferAttributes<User>, InferCreationAttributes<User>> {
+    //Kasutaja ID ja konto põhiandmed
     declare ID: CreationOptional<string>;
     declare EmailAddress: string;
-    // Store the password hash in the ERD's Password column.
+    //ERD Password väljas hoiame parooli räsi
     declare Password: string;
     declare AccountCollection: string | null;
     declare Role: string;
     declare PhoneNumber: string | null;
 
-    // Sequelize manages these timestamps automatically.
+    //Süsteemi väljad, tekivad ja uuenevad automaatselt
     declare CreatedAt: CreationOptional<Date>;
     declare ChangedAt: CreationOptional<Date>;
 }
@@ -59,6 +60,7 @@ export default function initUserModel(sequelize: Sequelize) {
         tableName: "User",
         timestamps: true,
         createdAt: "CreatedAt",
+        //Viimase muudatuse aeg salvestatakse ChangedAt veergu
         updatedAt: "ChangedAt"
     });
 

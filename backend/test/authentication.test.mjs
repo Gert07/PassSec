@@ -31,6 +31,8 @@ const user = {
 }
 
 before(async () => {
+    mock.method(db.revokedTokens, "findByPk", async () => null)
+    mock.method(db.revokedTokens, "upsert", async values => [db.revokedTokens.build(values), true])
     passwordHash = await Utilities.hashPassword("correct-password")
     server = app.listen(0, "127.0.0.1")
     await once(server, "listening")

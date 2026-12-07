@@ -3,6 +3,7 @@ import type { CreationOptional, InferAttributes, InferCreationAttributes, Sequel
 
 export class Password extends Model<InferAttributes<Password>, InferCreationAttributes<Password>> {
     declare ID: CreationOptional<string>
+    //Seosed kasutaja ja turvatasemega
     declare UserID: string
     declare SecurityLevelID: string
     declare Name: string
@@ -10,6 +11,7 @@ export class Password extends Model<InferAttributes<Password>, InferCreationAttr
     declare UserName: string
     declare CreatedAt: CreationOptional<Date>
     declare ChangedAt: CreationOptional<Date>
+    //Salvestatud parooli räsi ja krüptimismeetod
     declare PasswordHASH: string
     declare StringEncryptionMethod: string
 }

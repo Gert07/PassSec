@@ -5,8 +5,13 @@ import UserController from "../controllers/UserController.ts"
 
 const router = express.Router()
 
+//Uue kasutaja registreerimine
 router.post("/", checkRequestBody, UserController.create)
+//Kasutajate nimekiri, sisse peab olema logitud
 router.get("/", jwtAuth, UserController.getall)
+//Ühe kasutaja andmed ID järgi
 router.get("/:id", jwtAuth, UserController.getone)
+//Enda konto andmete muutmine
+router.put("/:id", jwtAuth, checkRequestBody, UserController.modifyById)
 
 export default router

@@ -4,6 +4,7 @@ import type { CreationOptional, InferAttributes, InferCreationAttributes, Sequel
 export class DeleteApplication extends Model<InferAttributes<DeleteApplication>, InferCreationAttributes<DeleteApplication>> {
     declare ID: CreationOptional<string>
     declare UserID: string
+    //Admin ja töötlemise aeg võivad enne taotluse läbivaatamist puududa
     declare AdminID: string | null
     declare State: string
     declare Reason: string | null

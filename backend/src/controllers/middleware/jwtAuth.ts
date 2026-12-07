@@ -1,7 +1,9 @@
 import type { Request, Response, NextFunction } from "express"
 import JWT from "jsonwebtoken"
+import { isTokenRevoked } from "../TokenRevocation.ts"
 
-const jwtAuth = (req: Request, res: Response, next: NextFunction) => {
+const jwtAuth = async (req: Request, res: Response, next: NextFunction) => {
+    //Võtame sisselogimise tokeni küpsisest
     const token = req.cookies?.accessToken
 
 
@@ -11,6 +13,7 @@ const jwtAuth = (req: Request, res: Response, next: NextFunction) => {
         })
     }
 
+    //Tokeni kontrollimiseks on vaja serveri salajast võtit
     const secret = process.env.JWT_SECRET
 
     if (!secret) {
@@ -19,19 +22,23 @@ const jwtAuth = (req: Request, res: Response, next: NextFunction) => {
         })
     }
 
+    let decoded
     try {
-        const decoded = JWT.verify(token, secret, {algorithms: ["HS256"]})
-
-        if (typeof decoded === "string" || !decoded.sub) {
-            return res.status(401).send({error: "Token is invalid"})
-        }
-
-        res.locals.userId = String(decoded.sub)
-
-        next();
+        //Kontrollime tokeni allkirja ja aegumist
+        decoded = JWT.verify(token, secret, {algorithms: ["HS256"]})
     } catch (error) {
         return res.status(401).send({error: "Session is either invalid or expired"})
     }
+
+    if (typeof decoded === "string" || !decoded.sub) {
+        return res.status(401).send({error: "Token is invalid"})
+    }
+    if (await isTokenRevoked(token)) {
+        return res.status(401).send({error: "Session is either invalid or expired"})
+    }
+    //Jätame kasutaja ID järgmistele päringu töötlejatele meelde
+    res.locals.userId = String(decoded.sub)
+    next()
 }
 
 export default jwtAuth;

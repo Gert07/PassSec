@@ -3,7 +3,7 @@ import type { CreationOptional, InferAttributes, InferCreationAttributes, Sequel
 
 export class SecurityQuestion extends Model<InferAttributes<SecurityQuestion>, InferCreationAttributes<SecurityQuestion>> {
     declare ID: CreationOptional<string>
-    // The ERD draws User -> SecurityQuestions without listing its foreign key.
+    //ERD-s on seos kasutajaga, siin hoiame selle jaoks kasutaja ID-d
     declare UserID: string
     declare Question: string
 }
