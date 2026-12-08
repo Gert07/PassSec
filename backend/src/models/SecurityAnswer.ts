@@ -12,7 +12,7 @@ export class SecurityAnswer extends Model<InferAttributes<SecurityAnswer>,
     InferCreationAttributes<SecurityAnswer>>
 {
     declare id: CreationOptional<string>;
-    declare userId: ForeignKey<User["ID"]>;
+    declare userId: ForeignKey<User["id"]>;
     declare securityQuestionId: ForeignKey<SecurityLevel["id"]>;
     declare answer: string;
     declare createdAt: CreationOptional<Date>;
@@ -56,13 +56,15 @@ export default function initSecurityAnswerModel(sequelize: Sequelize) {
         {
             sequelize,
             tableName: "SecurityAnswers",
-            timestamps: false,
+            timestamps: true,
             indexes: [
                 {
                     unique: true,
                     fields: ["userId", "securityQuestionId"],
                 },
             ],
+            createdAt: "createdAt",
+            updatedAt: "updatedAt",
         }
     );
 

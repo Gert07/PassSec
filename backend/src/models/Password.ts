@@ -7,14 +7,15 @@ import {
 } from "sequelize";
 import type {User} from "./User.ts";
 import type {SecurityQuestion} from "./SecurityQuestion.ts";
+import type {SecurityLevel} from "./SecurityLevel.ts";
 
 export class Password extends Model<
     InferAttributes<Password>,
     InferCreationAttributes<Password>
 > {
     declare id: CreationOptional<string>;
-    declare userId: ForeignKey<User["ID"]>;
-    declare securityLevelId: ForeignKey<SecurityQuestion["id"]>;
+    declare userId: ForeignKey<User["id"]>;
+    declare securityLevelId: ForeignKey<SecurityLevel["id"]>;
     declare email: string | null;
     declare webAddress: string | null;
     declare userName: string | null;
@@ -83,7 +84,9 @@ export default function (sequelize: Sequelize) {
         {
             sequelize,
             tableName: "Passwords",
-            timestamps: false,
+            timestamps: true,
+            createdAt: "createdAt",
+            updatedAt: "changedAt",
         }
     );
 

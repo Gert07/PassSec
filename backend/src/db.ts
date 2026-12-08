@@ -7,6 +7,8 @@ import SecurityLevelModel from "./models/SecurityLevel.ts";
 import SecurityAnswerModel from "./models/SecurityAnswer.ts";
 import SecurityQuestionModel from "./models/SecurityQuestion.ts";
 import AccountCollectionModel from "./models/AccountCollection.ts";
+import DeleteApplicationModel from "./models/DeleteApplication.ts";
+import UserEncryptionKeyModel from "./models/UserEncryptionKey.ts";
 
 // Andmebaasi seaded tulevad .env failist
 const sequelize = new Sequelize(
@@ -31,7 +33,7 @@ const connect = async (): Promise<void> => {
     }
 }
 
-//mudeli registratsioon
+// Mudelite registreerimine
 const _User = UserModel(sequelize)
 const _AccountCollections = AccountCollectionModel(sequelize)
 const _Password = PasswordModel(sequelize)
@@ -39,32 +41,40 @@ const _SecurityQuestion = SecurityQuestionModel(sequelize)
 const _SecurityAnswer = SecurityAnswerModel(sequelize)
 const _SecurityLevel = SecurityLevelModel(sequelize)
 const _AccountCollection = AccountCollectionModel(sequelize)
-// const _DeleteApplication = DeleteApplicationModel(sequelize)
-// const _RevokedToken = RevokedTokenModel(sequelize)
+const _DeleteApplication = DeleteApplicationModel(sequelize)
+const _UserEncryptionKey = UserEncryptionKeyModel(sequelize);
 
+// Kasutaja ja paroolid
+_User.hasMany(_Password, { foreignKey: "userId", as: "UserPasswords" });
+_Password.belongsTo(_User, { foreignKey: "userId", as: "User" });
 
 // Turvatase ja paroolid
-_SecurityLevel.hasMany(_Password, { foreignKey: "SecurityLevelID", as: "LevelPasswords" });
+_SecurityLevel.hasMany(_Password, { foreignKey: "securityLevelID", as: "LevelPasswords" });
 _Password.belongsTo(_SecurityLevel, { foreignKey: "SecurityLevelID", as: "SecurityLevel" });
 
 // Turvaküsimused ja vastused (ERD-s seotakse kasutajaga SecurityAnswers kaudu)
-_User.hasMany(_SecurityAnswer, { foreignKey: "UserID", as: "SecurityAnswers" });
-_SecurityAnswer.belongsTo(_User, { foreignKey: "UserID", as: "User" });
+_User.hasMany(_SecurityAnswer, { foreignKey: "userId", as: "SecurityAnswers" });
+_SecurityAnswer.belongsTo(_User, { foreignKey: "userId", as: "User" });
 
 _SecurityQuestion.hasMany(_SecurityAnswer, {
-    foreignKey: "SecurityQuestionID",
+    foreignKey: "securityQuestionId",
     as: "SecurityAnswers",
 });
 _SecurityAnswer.belongsTo(_SecurityQuestion, {
-    foreignKey: "SecurityQuestionID",
+    foreignKey: "securityQuestionId",
     as: "SecurityQuestion",
 });
 
 //Kustutamistaotlusel on taotleja ja soovi korral taotlust töötlev admin
-// _User.hasMany(_DeleteApplication, { foreignKey: "UserID", as: "DeleteApplications" })
-// _DeleteApplication.belongsTo(_User, { foreignKey: "UserID", as: "User" })
-// _User.hasMany(_DeleteApplication, { foreignKey: "AdminID", as: "ProcessedApplications" })
-// _DeleteApplication.belongsTo(_User, { foreignKey: "AdminID", as: "Admin" })
+_User.hasMany(_DeleteApplication, { foreignKey: "UserID", as: "DeleteApplications" });
+_DeleteApplication.belongsTo(_User, { foreignKey: "UserID", as: "User" });
+_User.hasMany(_DeleteApplication, { foreignKey: "AdminID", as: "ProcessedApplications" });
+_DeleteApplication.belongsTo(_User, { foreignKey: "AdminID", as: "Admin" });
+
+// Kasutaja krüpteerimine
+_User.hasMany(_UserEncryptionKey, { foreignKey: "UserID", as: "EncryptionKeys" });
+_UserEncryptionKey.belongsTo(_User, { foreignKey: "UserID", as: "User" });
+
 
 const db = {
     Sequelize, sequelize,
@@ -73,7 +83,7 @@ const db = {
     securityQuestions: _SecurityQuestion,
     securityAnswers: _SecurityAnswer,
     securityLevels: _SecurityLevel,
-    // deleteApplications: _DeleteApplication,
+    deleteApplications: _DeleteApplication,
     // revokedTokens: _RevokedToken,
     accountCollections: _AccountCollection,
 }
