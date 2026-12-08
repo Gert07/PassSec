@@ -13,5 +13,6 @@ router.get("/", jwtAuth, UserController.getall)
 router.get("/:id", jwtAuth, UserController.getone)
 //Enda konto andmete muutmine
 router.put("/:id", jwtAuth, checkRequestBody, UserController.modifyById)
+router.delete("/:id", jwtAuth, UserController.deleteById)
 
 export default router

@@ -6,22 +6,20 @@ import {
     Model,
     type Sequelize
 } from "sequelize";
-import {User} from "./User.ts";
 
 
 export class AccountCollection extends Model<InferAttributes<AccountCollection>, InferCreationAttributes<AccountCollection>> {
     declare ID: CreationOptional<string>;
-    declare Username: string;
+    declare Username: string | null;
     declare EmailAddress: string;
     declare PasswordHash: string;
-    declare WebsiteURL: string;
+    declare WebsiteURL: string | null;
     declare CreatedAt: CreationOptional<Date>;
     declare UpdatedAt: CreationOptional<Date>;
     declare StringEncryptionMethod: string;
 }
 
 export default function initAccountCollectionModel(sequelize: Sequelize) {
-    // @ts-ignore
     AccountCollection.init({
         ID: {
             type: DataTypes.UUID,
@@ -48,6 +46,14 @@ export default function initAccountCollectionModel(sequelize: Sequelize) {
         },
         StringEncryptionMethod:{
             type: DataTypes.STRING,
+            allowNull: false
+        },
+        CreatedAt: {
+            type: DataTypes.DATE,
+            allowNull: false
+        },
+        UpdatedAt: {
+            type: DataTypes.DATE,
             allowNull: false
         }
 

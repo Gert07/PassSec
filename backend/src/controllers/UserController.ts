@@ -1,5 +1,5 @@
 import type { Request, Response } from "express"
-import { UniqueConstraintError } from "sequelize"
+import { ForeignKeyConstraintError, UniqueConstraintError } from "sequelize"
 import { v7 as uuidv7 } from "uuid"
 import { db } from "../db.ts"
 import Utilities, { publicUser } from "./Utilities.ts"
@@ -153,6 +153,29 @@ const UserController = {
         } catch (error) {
             if (error instanceof UniqueConstraintError) {
                 return res.status(409).send({error: "Email address is already registered"})
+            }
+            throw error
+        }
+    },
+    async deleteById(req: Request, res: Response) {
+        const handler = await db.users.findByPk(res.locals.userId)
+        if (handler?.Role !== "admin") {
+            return res.status(403).json({ error: "Access denied" })
+        }
+        if (req.params.id === handler.ID) {
+            return res.status(403).json({ error: "Cannot delete yourself" })
+        }
+
+        const user = await db.users.findByPk(String(req.params.id))
+        if (!user) {
+            return res.status(404).json({ error: "User not found" })
+        }
+        try {
+            await user.destroy()
+            return res.sendStatus(204)
+        } catch (error) {
+            if (error instanceof ForeignKeyConstraintError) {
+                return res.status(409).json({ error: "User is still referenced by related records" })
             }
             throw error
         }
