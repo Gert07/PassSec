@@ -4,18 +4,18 @@ import type { User } from "../models/User.ts";
 
 //Valime vastusesse kasutaja avalikud väljad, parooli räsi kaasa ei pane
 export function publicUser(user: User): {
-    ID: string;
-    EmailAddress: string;
-    Role: string;
-    AccountCollection: string | null;
-    PhoneNumber: string | null;
+    id: string;
+    emailAddress: string;
+    role: string;
+    accountCollection: string | null;
+    phoneNumber: string | null;
 } {
     return {
-        ID: user.id,
-        EmailAddress: user.emailAddress,
-        Role: user.role,
-        AccountCollection: user.accountCollection,
-        PhoneNumber: user.phoneNumber
+        id: user.id,
+        emailAddress: user.emailAddress,
+        role: user.role,
+        accountCollection: user.accountCollection,
+        phoneNumber: user.phoneNumber
     }
 }
 
@@ -24,10 +24,12 @@ const Utilities = {
         //Teeme paroolist räsi, mida saab andmebaasi salvestada
         return bcrypt.hash(password, 12)
     },
+
     verifyPassword(password: string, hash: string): Promise<boolean> {
         //Võrdleme sisestatud parooli andmebaasis oleva räsiga
         return bcrypt.compare(password, hash)
     },
+
     getBaseURL(req: Request): string {
         //Paneme päringu põhjal kokku API baasaadressi
         return `${req.protocol}://${req.get("host")}`
