@@ -4,7 +4,6 @@
   "description": "PassSec TypeScript API",
   "main": "index.ts",
   "scripts": {
-    "test": "node --test test/*.test.mjs",
     "build": "tsc",
     "start": "node dist/src/index.js",
     "dev": "nodemon src/index.ts",

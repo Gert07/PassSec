@@ -7,7 +7,6 @@ import {
     type Sequelize
 } from "sequelize";
 
-
 export class AccountCollection extends Model<InferAttributes<AccountCollection>, InferCreationAttributes<AccountCollection>> {
     declare ID: CreationOptional<string>;
     declare Username: string | null;
@@ -56,7 +55,6 @@ export default function initAccountCollectionModel(sequelize: Sequelize) {
             type: DataTypes.DATE,
             allowNull: false
         }
-
     }, {
         sequelize,
         modelName: "AccountCollection",

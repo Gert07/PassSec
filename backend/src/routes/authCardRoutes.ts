@@ -8,6 +8,5 @@ const router = express.Router()
 //Projektikaartidel #19 ja #20 kirjeldatud aadressid
 router.post("/register", checkRequestBody, UserController.create)
 router.post("/login", checkRequestBody, AuthenticationsController.newToken)
-router.post("/logout", AuthenticationsController.invalidateToken)
 
 export default router

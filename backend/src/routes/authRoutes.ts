@@ -9,7 +9,5 @@ const router = express.Router()
 router.post("/", checkRequestBody, AuthenticationsController.newToken)
 //Sessiooni kontroll, token peab kehtima
 router.get("/", jwtAuth, AuthenticationsController.refreshToken)
-//Väljalogimine
-router.delete("/", AuthenticationsController.invalidateToken)
 
 export default router

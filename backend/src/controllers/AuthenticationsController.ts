@@ -34,7 +34,7 @@ const AuthenticationsController = {
                 error: "Invalid email address or password"
             })
         }
-        // otsi secret 
+        // otsi secret
         const secret = process.env.JWT_SECRET
         //kui pole, server karjub
         if (!secret) {
@@ -72,19 +72,7 @@ const AuthenticationsController = {
             return res.status(401).json({ error: "User who this session belonged to no longer exists" })
         }
         return res.status(200).json(publicUser(user))
-    },
-    // async invalidateToken(req: express.Request, res: express.Response) {
-    //     const token = req.cookies?.accessToken
-    //     if (typeof token === "string" && token) await revokeToken(token)
-    //     //Kustutame sisselogimise küpsise ja lõpetame päringu
-    //     res.clearCookie("accessToken", {
-    //         httpOnly: true,
-    //         secure: process.env.NODE_ENV === "production",
-    //         sameSite: "strict",
-    //         path: "/"
-    //     })
-    //     return res.sendStatus(204)
-    // }
+    }
 }
 
 export default AuthenticationsController
