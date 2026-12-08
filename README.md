@@ -19,3 +19,6 @@ npm ci
 npm run build
 npm start
 
+
+## ERD
+![alt text](image-1.png)
