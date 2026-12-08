@@ -8,5 +8,7 @@ const router = express.Router()
 router.post("/", jwtAuth, checkRequestBody, AccountCollectionController.create)
 router.get("/", jwtAuth, AccountCollectionController.getall)
 router.get("/:id", jwtAuth, AccountCollectionController.getById)
+router.delete("/:id", jwtAuth, AccountCollectionController.deleteById)
+router.put("/:id", jwtAuth, checkRequestBody, AccountCollectionController.modifyById)
 
 export default router

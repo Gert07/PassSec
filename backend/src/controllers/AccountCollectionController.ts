@@ -40,6 +40,70 @@ const AccountCollectionController = {
         }
         return res.status(200).json(entryDetails(entry))
     },
+    async deleteById(req: Request, res: Response) {
+        const handler = await db.users.findByPk(res.locals.userId)
+        if (handler?.Role !== "admin") {
+            return res.status(403).json({ error: "Access denied, missing credentials" })
+        }
+
+        const entry = await db.accountCollections.findByPk(String(req.params.id))
+        if (!entry) {
+            return res.status(404).json({ error: "Account collection entry not found" })
+        }
+
+        await entry.destroy()
+        return res.sendStatus(204)
+    },
+    async modifyById(req: Request, res: Response) {
+        const handler = await db.users.findByPk(res.locals.userId)
+        if (handler?.Role !== "admin") {
+            return res.status(403).json({ error: "Access denied, missing credentials" })
+        }
+
+        if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+            return res.status(400).json({ error: "Request body must be a JSON object" })
+        }
+
+        const editableFields = ["EmailAddress", "PasswordHash", "StringEncryptionMethod", "Username", "WebsiteURL"] as const
+        const changes: Partial<Pick<AccountCollection, typeof editableFields[number]>> = {}
+        for (const field of editableFields) {
+            const input = req.body[field]
+            if (input === undefined) continue
+
+            const optional = field === "Username" || field === "WebsiteURL"
+            if (input === null && optional) {
+                changes[field] = null
+                continue
+            }
+
+            const value = field === "EmailAddress" && typeof input === "string" ? input.trim().toLowerCase() : input
+            if (typeof value !== "string" || value.length > 255 || (!optional && value.trim().length === 0)) {
+                return res.status(400).json({ error: `${field} must be a string of at most 255 characters${optional ? " or null" : " and must not be empty"}` })
+            }
+            if (field === "EmailAddress" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+                return res.status(400).json({ error: "Invalid email address" })
+            }
+            changes[field] = value
+        }
+        if (Object.keys(changes).length === 0) {
+            return res.status(400).json({ error: "No editable data supplied" })
+        }
+
+        const entry = await db.accountCollections.findByPk(String(req.params.id))
+        if (!entry) {
+            return res.status(404).json({ error: "Account collection entry not found" })
+        }
+
+        try {
+            await entry.update(changes)
+            return res.status(200).json(entryDetails(entry))
+        } catch (error) {
+            if (error instanceof UniqueConstraintError) {
+                return res.status(409).json({ error: "Email address already exists in the account collection" })
+            }
+            throw error
+        }
+    },
     async create(req: Request, res: Response) {
         const handler = await db.users.findByPk(res.locals.userId)
         if (handler?.Role !== "admin") {
