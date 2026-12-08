@@ -3,7 +3,6 @@ import {db} from "../db.ts"
 import Utilities, { publicUser } from "./Utilities.ts"
 import JWT from "jsonwebtoken"
 import { randomUUID } from "node:crypto"
-import { revokeToken } from "./TokenRevocation.ts"
 
 const AuthenticationsController = {
     async newToken(req: express.Request, res: express.Response) {
