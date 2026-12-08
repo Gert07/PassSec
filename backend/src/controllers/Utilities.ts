@@ -11,11 +11,11 @@ export function publicUser(user: User): {
     PhoneNumber: string | null;
 } {
     return {
-        ID: user.ID,
-        EmailAddress: user.EmailAddress,
-        Role: user.Role,
-        AccountCollection: user.AccountCollection,
-        PhoneNumber: user.PhoneNumber
+        ID: user.id,
+        EmailAddress: user.emailAddress,
+        Role: user.role,
+        AccountCollection: user.accountCollection,
+        PhoneNumber: user.phoneNumber
     }
 }
 

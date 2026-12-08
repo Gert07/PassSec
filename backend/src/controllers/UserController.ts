@@ -7,7 +7,7 @@ import Utilities, { publicUser } from "./Utilities.ts"
 const UserController = {
     async create(req: Request, res: Response) {
         //Kas kõik vajalikud andmed on olemas?
-        const requiredFields = ["EmailAddress", "Password", "PasswordConfirmation"]
+        const requiredFields = ["emailAddress", "password", "passwordConfirmation"]
         const missing = requiredFields.filter(field =>
             typeof req.body[field] !== "string" || req.body[field].trim().length === 0
         )
@@ -16,43 +16,43 @@ const UserController = {
         }
 
         //Paneme andmed muutujatesse ja korrastame e-posti aadressi
-        const { Password, PasswordConfirmation, AccountCollection = null, PhoneNumber = null } = req.body
-        const EmailAddress = req.body.EmailAddress.trim().toLowerCase()
+        const { password, passwordConfirmation, accountCollection = null, phoneNumber = null } = req.body
+        const emailAddress = req.body.emailAddress.trim().toLowerCase()
         //Kas e-posti aadress on õige kujuga?
-        if (EmailAddress.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(EmailAddress)) {
+        if (emailAddress.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress)) {
             return res.status(400).json({ error: "Invalid email address" })
         }
         //Kas mõlemad paroolid on samad?
-        if (Password !== PasswordConfirmation) {
+        if (password !== passwordConfirmation) {
             return res.status(400).json({ error: "Passwords do not match!" })
         }
         //bcrypt arvestab ainult esimest 72 baiti, pikemat parooli ei luba
-        if (Buffer.byteLength(Password, "utf8") > 72) {
+        if (Buffer.byteLength(password, "utf8") > 72) {
             return res.status(400).json({ error: "Password must be at most 72 UTF-8 bytes" })
         }
         //Valikulised väljad võivad olla tekst või null
-        for (const [field, value] of Object.entries({ AccountCollection, PhoneNumber })) {
+        for (const [field, value] of Object.entries({ accountCollection, phoneNumber })) {
             if (value !== null && (typeof value !== "string" || value.length > 255)) {
                 return res.status(400).json({ error: `${field} must be a string of at most 255 characters or null` })
             }
         }
 
         //Kas selle e-posti aadressiga konto on juba olemas?
-        if (await db.users.findOne({ where: { EmailAddress } })) {
+        if (await db.users.findOne({ where: { emailAddress } })) {
             return res.status(409).json({ error: "Email address is already registered" })
         }
         try {
             //Loome kasutaja, salvestame parooli räsi ja määrame ise tavakasutaja rolli
             const result = await db.users.create({
-                ID: uuidv7(),
-                EmailAddress,
-                Password: await Utilities.hashPassword(Password),
-                Role: "user",
-                AccountCollection,
-                PhoneNumber
+                id: uuidv7(),
+                emailAddress,
+                password: await Utilities.hashPassword(password),
+                role: "USER",
+                accountCollection,
+                phoneNumber
             })
             //Saadame vastuses uue kasutaja aadressi
-            return res.location(`${Utilities.getBaseURL(req)}/users/${result.ID}`).sendStatus(201)
+            return res.location(`${Utilities.getBaseURL(req)}/users/${result.id}`).sendStatus(201)
         } catch (error) {
             //Kui kaks sama e-postiga registreerimist jõuavad korraga, ei teki topeltkontot
             if (error instanceof UniqueConstraintError) {
@@ -68,8 +68,8 @@ const UserController = {
             return res.status(403).json({ error: "Access denied" })
         }
         //Admin näeb kõiki kasutajaid, parooli räsi vastusesse ei lähe
-        if (handler.Role === "admin") {
-            const users = await db.users.findAll({ attributes: { exclude: ["Password"] } })
+        if (handler.role === "ADMIN") {
+            const users = await db.users.findAll({ attributes: { exclude: ["password"] } })
             return res.status(200).json(users.map(publicUser))
         }
         //Tavakasutaja näeb ainult enda kontot
@@ -101,33 +101,33 @@ const UserController = {
         }
 
         //Saata võib ainult need andmed, mida kasutaja soovib muuta
-        const editableFields = ["EmailAddress", "Password", "AccountCollection", "PhoneNumber"]
+        const editableFields = ["emailAddress", "password", "accountCollection", "phoneNumber"]
         if (!editableFields.some(field => req.body[field] !== undefined)) {
             return res.status(400).send({error: "No data supplied, user data left unchanged"})
         }
-        const { EmailAddress, Password, PasswordConfirmation, AccountCollection, PhoneNumber } = req.body
+        const { emailAddress, password, passwordConfirmation, accountCollection, phoneNumber } = req.body
 
         //Kontrollime e-posti aadressi, kui kasutaja soovib seda muuta
-        if (EmailAddress !== undefined && (
-            typeof EmailAddress !== "string" || EmailAddress.trim().length > 255 ||
-            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(EmailAddress.trim())
+        if (emailAddress !== undefined && (
+            typeof emailAddress !== "string" || emailAddress.trim().length > 255 ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress.trim())
         )) {
             return res.status(400).send({error: "Invalid email address"})
         }
         //Uue parooliga peab kaasa tulema ka sama parooli kinnitus
-        if (Password !== undefined || PasswordConfirmation !== undefined) {
-            if (typeof Password !== "string" || Password.trim().length === 0 ||
-                typeof PasswordConfirmation !== "string") {
+        if (password !== undefined || passwordConfirmation !== undefined) {
+            if (typeof password !== "string" || password.trim().length === 0 ||
+                typeof passwordConfirmation !== "string") {
                 return res.status(400).send({error: "Password and confirmation must be non-empty strings"})
             }
-            if (Password !== PasswordConfirmation) {
+            if (password !== passwordConfirmation) {
                 return res.status(400).send({error: "Passwords do not match!"})
             }
-            if (Buffer.byteLength(Password, "utf8") > 72) {
+            if (Buffer.byteLength(password, "utf8") > 72) {
                 return res.status(400).send({error: "Password must be at most 72 UTF-8 bytes"})
             }
         }
-        for (const [field, value] of Object.entries({ AccountCollection, PhoneNumber })) {
+        for (const [field, value] of Object.entries({ accountCollection, phoneNumber })) {
             if (value !== undefined && value !== null && (typeof value !== "string" || value.length > 255)) {
                 return res.status(400).send({error: `${field} must be a string of at most 255 characters or null`})
             }
@@ -140,14 +140,14 @@ const UserController = {
 
         //Saatmata väljad jäävad samaks, nulliga saab valikulise välja tühjendada
         const modifiedUser = {
-            EmailAddress: EmailAddress === undefined ? userToBeModified.EmailAddress : EmailAddress.trim().toLowerCase(),
-            Password: Password === undefined ? userToBeModified.Password : await Utilities.hashPassword(Password),
-            AccountCollection: AccountCollection === undefined ? userToBeModified.AccountCollection : AccountCollection,
-            PhoneNumber: PhoneNumber === undefined ? userToBeModified.PhoneNumber : PhoneNumber
+            emailAddress: emailAddress === undefined ? userToBeModified.emailAddress : emailAddress.trim().toLowerCase(),
+            password: password === undefined ? userToBeModified.password : await Utilities.hashPassword(password),
+            accountCollection: accountCollection === undefined ? userToBeModified.accountCollection : accountCollection,
+            phoneNumber: phoneNumber === undefined ? userToBeModified.phoneNumber : phoneNumber
         }
 
         try {
-            //Sequelize uuendab salvestamisel automaatselt ChangedAt välja
+            //Sequelize uuendab salvestamisel automaatselt changedAt välja
             await userToBeModified.update(modifiedUser)
             return res.status(200).json(publicUser(userToBeModified))
         } catch (error) {
@@ -159,10 +159,10 @@ const UserController = {
     },
     async deleteById(req: Request, res: Response) {
         const handler = await db.users.findByPk(res.locals.userId)
-        if (handler?.Role !== "admin") {
+        if (handler?.role !== "ADMIN") {
             return res.status(403).json({ error: "Access denied" })
         }
-        if (req.params.id === handler.ID) {
+        if (req.params.id === handler.id) {
             return res.status(403).json({ error: "Cannot delete yourself" })
         }
 
@@ -183,12 +183,12 @@ const UserController = {
     async getUser(req: Request, res: Response) {
         //Teise kasutaja kontot võib vaadata ainult admin
         const handler = await db.users.findByPk(res.locals.userId)
-        if (!handler || (handler.Role !== "admin" && handler.ID !== req.params.id)) {
+        if (!handler || (handler.role !== "ADMIN" && handler.id !== req.params.id)) {
             res.status(403).json({ error: "Access denied" })
             return null
         }
         //Enda konto on juba leitud, teise konto otsime URL-is oleva ID järgi
-        const user = handler.ID === req.params.id ? handler : await db.users.findByPk(String(req.params.id))
+        const user = handler.id === req.params.id ? handler : await db.users.findByPk(String(req.params.id))
         if (!user) {
             res.status(404).json({ error: "User not found" })
             return null
