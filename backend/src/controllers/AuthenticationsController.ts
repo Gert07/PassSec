@@ -25,11 +25,11 @@ const AuthenticationsController = {
         //a kui on siis otsime kasutajat
         const user = await db.users.findOne({
             where: {
-                EmailAddress: EmailAddress.trim().toLowerCase()
+                emailAddress: EmailAddress.trim().toLowerCase()
             }
         })
         //Kas kasutaja on olemas ja sisestatud parool õige?
-        if (!user || !await Utilities.verifyPassword(Password, user.Password)) {
+        if (!user || !await Utilities.verifyPassword(Password, user.password)) {
             return res.status(401).send({
                 error: "Invalid email address or password"
             })
@@ -46,7 +46,7 @@ const AuthenticationsController = {
         const newToken = JWT.sign(
             {},
             secret,{
-                subject: user.ID,
+                subject: user.id,
                 jwtid: randomUUID(),
                 expiresIn: "1h",
                 algorithm: "HS256"
