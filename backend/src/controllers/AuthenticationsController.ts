@@ -73,18 +73,18 @@ const AuthenticationsController = {
         }
         return res.status(200).json(publicUser(user))
     },
-    async invalidateToken(req: express.Request, res: express.Response) {
-        const token = req.cookies?.accessToken
-        if (typeof token === "string" && token) await revokeToken(token)
-        //Kustutame sisselogimise küpsise ja lõpetame päringu
-        res.clearCookie("accessToken", {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "strict",
-            path: "/"
-        })
-        return res.sendStatus(204)
-    }
+    // async invalidateToken(req: express.Request, res: express.Response) {
+    //     const token = req.cookies?.accessToken
+    //     if (typeof token === "string" && token) await revokeToken(token)
+    //     //Kustutame sisselogimise küpsise ja lõpetame päringu
+    //     res.clearCookie("accessToken", {
+    //         httpOnly: true,
+    //         secure: process.env.NODE_ENV === "production",
+    //         sameSite: "strict",
+    //         path: "/"
+    //     })
+    //     return res.sendStatus(204)
+    // }
 }
 
 export default AuthenticationsController
