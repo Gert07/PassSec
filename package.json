@@ -1,0 +1,35 @@
+{
+  "name": "passsec2",
+  "version": "1.0.0",
+  "description": "Frontendiga ja backendiga veebiapi kontode ning paroolide haldamiseks.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "npm run build --workspaces --if-present",
+    "start": "",
+    "dev": "concurrently \"cd frontend && npm run dev\" \"cd backend && npm run dev\" "
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SwagMuffin88/PassSec.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "bugs": {
+    "url": "https://github.com/SwagMuffin88/PassSec/issues"
+  },
+  "homepage": "https://github.com/SwagMuffin88/PassSec#readme",
+  "dependencies": {
+    "concurrently": "^10.1.0",
+    "nodemon": "^3.1.14"
+  }
+}
