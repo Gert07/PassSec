@@ -2,7 +2,7 @@ import {DataTypes, Model, type NonAttribute} from "sequelize";
 import type { InferAttributes, InferCreationAttributes, CreationOptional, Sequelize } from "sequelize";
 import type { VaultEntry } from "./VaultEntry.ts";
 import type {SecurityAnswer} from "./SecurityAnswer.ts";
-import type {DeleteApplication} from "./DeleteApplication.ts";
+import type {AccountDeletionApplication} from "./AccountDeletionApplication.ts";
 import type {UserEncryptionKey} from "./UserEncryptionKey.ts";
 
 export type UserRole = "USER" | "ADMIN";
@@ -25,8 +25,8 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
     // Turvaga seotud asjad
     declare vaultEntries?: NonAttribute<VaultEntry[]>;
     declare securityAnswers?: NonAttribute<SecurityAnswer[]>;
-    declare deleteApplications?: NonAttribute<DeleteApplication[]>;
-    declare processedApplications?: NonAttribute<DeleteApplication[]>;
+    declare accountDeletionApplications?: NonAttribute<AccountDeletionApplication[]>;
+    declare processedApplications?: NonAttribute<AccountDeletionApplication[]>;
     declare encryptionKeys?: NonAttribute<UserEncryptionKey[]>;
 }
 
