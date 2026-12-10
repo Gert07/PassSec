@@ -8,7 +8,8 @@
     "start": "node dist/src/index.js",
     "dev": "nodemon src/index.ts",
     "debug:router": "cross-env DEBUG=router:route nodemon src/index.ts",
-    "watch": "tsc -w"
+    "watch": "tsc -w",
+    "test:types": "tsc -p tsconfig.type-test.json"
   },
   "keywords": [],
   "author": "Martin Gert Puura, Katri Lotamõis",
