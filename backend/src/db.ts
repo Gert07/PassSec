@@ -49,7 +49,10 @@ _VaultEntry.belongsTo(_User, { foreignKey: "userId", as: "User" });
 _SecurityLevel.hasMany(_VaultEntry, { foreignKey: "securityLevelId", as: "vaultEntries" });
 _VaultEntry.belongsTo(_SecurityLevel, { foreignKey: "securityLevelId", as: "SecurityLevel" });
 
-// Turvaküsimused ja vastused (ERD-s seotakse kasutajaga SecurityAnswers kaudu)
+// Turvaküsimused ja -vastused
+_User.hasMany(_SecurityQuestion, { foreignKey: "userId", as: "SecurityQuestions" });
+_SecurityQuestion.belongsTo(_User, { foreignKey: "userId", as: "User" });
+
 _User.hasMany(_SecurityAnswer, { foreignKey: "userId", as: "SecurityAnswers" });
 _SecurityAnswer.belongsTo(_User, { foreignKey: "userId", as: "User" });
 
