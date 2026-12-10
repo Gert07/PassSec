@@ -8,6 +8,7 @@ import { db, connect, sync } from "./db.ts"
 import appRoutes from "./routes/appRoutes.ts"
 import { createVaultKeyStore } from "./routes/passwordRoutes.ts"
 import {PasswordVaultController} from "./controllers/PasswordVaultController.ts"
+import {SecurityQuestionController} from "./controllers/SecurityQuestionController.ts"
 import { VaultCipherService } from "./services/VaultCipherService.ts"
 
 //Loeme serveri seadistused keskkonnamuutujatest
@@ -27,6 +28,8 @@ const passwordVaultController = new PasswordVaultController(
     db.vaultEntries,
 );
 
+const securityQuestionController = new SecurityQuestionController(db.securityQuestions);
+
 //Lubame frontendil saata API-le päringuid koos sisselogimise küpsisega
 app.use(cors({ origin: frontendURL, credentials: true }))
 //Loeme päringust JSON-andmed ja küpsised
@@ -34,7 +37,7 @@ app.use(express.json())
 app.use(cookieParser())
 
 //Ühendame rakenduse routid
-appRoutes(app, passwordVaultController)
+appRoutes(app, passwordVaultController, securityQuestionController)
 
 //Püüame päringute vead kinni ja saadame kliendile sobiva vastuse
 app.use((error: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
