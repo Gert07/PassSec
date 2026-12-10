@@ -22,6 +22,8 @@ function toPublicRecord(record: VaultEntry) {
     };
 }
 
+// TODO issue with a response: expected value should be 400 for an overposted encryptedPassword,
+//  but the simplified vault controller ignores unknown fields and returns 201
 export class PasswordVaultController {
     constructor(
         private readonly cipherService: VaultCipherService,
