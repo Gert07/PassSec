@@ -6,7 +6,7 @@ import VaultEntryModel from "./models/VaultEntry.ts";
 import SecurityLevelModel from "./models/SecurityLevel.ts";
 import SecurityAnswerModel from "./models/SecurityAnswer.ts";
 import SecurityQuestionModel from "./models/SecurityQuestion.ts";
-import DeleteApplicationModel from "./models/DeleteApplication.ts";
+import AccountDeletionApplicationModel from "./models/AccountDeletionApplication.ts";
 import UserEncryptionKeyModel from "./models/UserEncryptionKey.ts";
 
 // Andmebaasi seaded tulevad .env failist
@@ -38,7 +38,7 @@ const _VaultEntry = VaultEntryModel(sequelize)
 const _SecurityQuestion = SecurityQuestionModel(sequelize)
 const _SecurityAnswer = SecurityAnswerModel(sequelize)
 const _SecurityLevel = SecurityLevelModel(sequelize)
-const _DeleteApplication = DeleteApplicationModel(sequelize)
+const _AccountDeletionApplication = AccountDeletionApplicationModel(sequelize)
 const _UserEncryptionKey = UserEncryptionKeyModel(sequelize);
 
 // Kasutaja ja paroolid
@@ -63,10 +63,10 @@ _SecurityAnswer.belongsTo(_SecurityQuestion, {
 });
 
 //Kustutamistaotlusel on taotleja ja soovi korral taotlust töötlev admin
-_User.hasMany(_DeleteApplication, { foreignKey: "UserID", as: "DeleteApplications" });
-_DeleteApplication.belongsTo(_User, { foreignKey: "UserID", as: "User" });
-_User.hasMany(_DeleteApplication, { foreignKey: "AdminID", as: "ProcessedApplications" });
-_DeleteApplication.belongsTo(_User, { foreignKey: "AdminID", as: "Admin" });
+_User.hasMany(_AccountDeletionApplication, { foreignKey: "UserID", as: "AccountDeletionApplications" });
+_AccountDeletionApplication.belongsTo(_User, { foreignKey: "UserID", as: "User" });
+_User.hasMany(_AccountDeletionApplication, { foreignKey: "AdminID", as: "ProcessedApplications" });
+_AccountDeletionApplication.belongsTo(_User, { foreignKey: "AdminID", as: "Admin" });
 
 // Kasutaja krüpteerimine
 _User.hasMany(_UserEncryptionKey, { foreignKey: "UserID", as: "EncryptionKeys" });
@@ -80,7 +80,7 @@ const db = {
     securityQuestions: _SecurityQuestion,
     securityAnswers: _SecurityAnswer,
     securityLevels: _SecurityLevel,
-    deleteApplications: _DeleteApplication,
+    accountDeletionApplications: _AccountDeletionApplication,
     // revokedTokens: _RevokedToken,
 }
 
