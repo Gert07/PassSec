@@ -1,16 +1,19 @@
 import {
     type CreationOptional, DataTypes,
+    type ForeignKey,
     type InferAttributes,
     type InferCreationAttributes,
     Model,
     type NonAttribute, type Sequelize
 } from "sequelize";
 import type {SecurityAnswer} from "./SecurityAnswer.ts";
+import type {User} from "./User.ts";
 
 export class SecurityQuestion extends Model<InferAttributes<SecurityQuestion>,
     InferCreationAttributes<SecurityQuestion>>
 {
     declare id: CreationOptional<string>;
+    declare userId: ForeignKey<User["id"]> | null;
     declare question: string;
     declare isActive: CreationOptional<boolean>;
     declare createdAt: CreationOptional<Date>;
@@ -25,6 +28,11 @@ export default function InitSecurityQuestionModel(sequelize: Sequelize) {
                 type: DataTypes.UUID,
                 defaultValue: DataTypes.UUIDV4,
                 primaryKey: true,
+            },
+            userId: {
+                type: DataTypes.UUID,
+                //Olemasolevatel küsimustel võib omanik puududa
+                allowNull: true,
             },
             question: {
                 type: DataTypes.TEXT,

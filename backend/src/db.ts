@@ -53,6 +53,18 @@ _SecurityLevel.hasMany(_Password, { foreignKey: "securityLevelID", as: "LevelPas
 _Password.belongsTo(_SecurityLevel, { foreignKey: "SecurityLevelID", as: "SecurityLevel" });
 
 // Turvaküsimused ja vastused (ERD-s seotakse kasutajaga SecurityAnswers kaudu)
+// Kasutajale kuuluvad turvaküsimused ja -vastused
+_User.hasMany(_SecurityQuestion, {
+    foreignKey: "userId",
+    as: "SecurityQuestions",
+    onDelete: "CASCADE",
+});
+_SecurityQuestion.belongsTo(_User, {
+    foreignKey: "userId",
+    as: "User",
+    onDelete: "CASCADE",
+});
+
 _User.hasMany(_SecurityAnswer, { foreignKey: "userId", as: "SecurityAnswers" });
 _SecurityAnswer.belongsTo(_User, { foreignKey: "userId", as: "User" });
 
